@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://pocketwise-expense-tracker-beta-gz9icz.v2.appdeploy.ai/sitemap.xml
