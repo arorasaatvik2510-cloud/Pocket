@@ -742,10 +742,53 @@
               <li><a href="https://www.rbi.org.in/financialeducation/fame.aspx" target="_blank" rel="noopener noreferrer">RBI Financial Awareness Messages (FAME)</a> — banking awareness and basic financial education, including school-level resources.</li>
               <li><a href="https://investor.sebi.gov.in/moneymatters.html" target="_blank" rel="noopener noreferrer">SEBI Money Matters</a> — personal finance, saving and budgeting.</li>
               <li><a href="https://investor.sebi.gov.in/moneymatters-inc-exp.html" target="_blank" rel="noopener noreferrer">SEBI Income and Expenses</a> — tracking spending, setting goals and emergency savings.</li>
-              <li><a href="https://ncfe.org.in/ncfes-initiatives/ncfe/" target="_blank" rel="noopener noreferrer">NCFE Financial Literacy Initiatives</a> — school financial education and assessment.</li>
+              <li><a href="https://ncfe.org.in/NFLAT/" target="_blank" rel="noopener noreferrer">NCFE Financial Literacy Initiatives</a> — school financial education and assessment.</li>
               <li><a href="https://www.investor.gov/additional-resources/information/youth/teachers-classroom-resources/what-compound-interest" target="_blank" rel="noopener noreferrer">Investor.gov: Compound Interest</a> — mathematical concept explained by the US SEC; local financial rules differ.</li>
             </ul>
             <p><strong>Suggested sequence:</strong> Money basics → budgeting → saving → interest and inflation → fraud awareness.</p>
+          </section>
+          <section aria-labelledby="intLabTitle" style="margin:20px 0">
+            <h3 id="intLabTitle">Financial Intelligence Lab</h3>
+            <p class="muted">Practice budgeting and financial safety with original questions. No account, real money or trading is involved.</p>
+            <form id="intQuiz">
+              <fieldset><legend>1. You receive ₹1,000 and spend ₹650. How much remains?</legend>
+                <label><input type="radio" name="intQ1" value="a" required> ₹350</label><br>
+                <label><input type="radio" name="intQ1" value="b"> ₹650</label><br>
+                <label><input type="radio" name="intQ1" value="c"> ₹1,650</label>
+              </fieldset>
+              <fieldset><legend>2. A stranger requests your banking OTP. What is the safe response?</legend>
+                <label><input type="radio" name="intQ2" value="a" required> Share it immediately</label><br>
+                <label><input type="radio" name="intQ2" value="b"> Do not share it; contact a trusted adult or official bank support</label>
+              </fieldset>
+              <fieldset><legend>3. What does inflation generally mean?</legend>
+                <label><input type="radio" name="intQ3" value="a" required> Every individual price always increases</label><br>
+                <label><input type="radio" name="intQ3" value="b"> Money always gains purchasing power</label><br>
+                <label><input type="radio" name="intQ3" value="c"> The overall price level increases</label>
+              </fieldset>
+              <button type="submit">Check answers</button>
+              <button type="reset">Try again</button>
+              <p id="intQuizResult" role="status" aria-live="polite"></p>
+            </form>
+            <h4>Savings goal calculator</h4>
+            <form id="intSavings">
+              <label for="intGoal">Savings goal (₹)</label>
+              <input id="intGoal" type="number" required min="1" max="10000000" step="1" value="1200">
+              <label for="intMonthly">Monthly savings (₹)</label>
+              <input id="intMonthly" type="number" required min="1" max="10000000" step="1" value="300">
+              <button type="submit">Calculate months</button>
+              <p id="intSavingsResult" role="status" aria-live="polite"></p>
+              <p class="muted">Assumes a starting balance of zero, regular savings and no interest or fees. This is an arithmetic example, not a financial product.</p>
+            </form>
+          </section>
+          <section aria-labelledby="intUpdatesTitle" style="margin:20px 0">
+            <h3 id="intUpdatesTitle">Official updates</h3>
+            <p class="muted">Editorial snapshot checked 15 December 2026. Not automatically refreshed. Check each publisher for newer releases.</p>
+            <ul>
+              <li><a href="https://www.rbi.org.in/FinancialEducation/" target="_blank" rel="noopener noreferrer">RBI financial education</a> — official awareness resources.</li>
+              <li><a href="https://www.mospi.gov.in/" target="_blank" rel="noopener noreferrer">MoSPI</a> — official inflation releases; November 2026 CPI release dated 14 December 2026.</li>
+              <li><a href="https://www.sebi.gov.in/reports-and-statistics/research/aug-2026/study-profitability-of-individual-traders-in-the-equity-derivatives-segment-fy25-fy26-_103835.html" target="_blank" rel="noopener noreferrer">SEBI risk study</a> — published 20 August 2026.</li>
+            </ul>
+            <p class="muted">No live API is connected. No market prices, trading alerts or return predictions are provided.</p>
           </section>
           <section aria-labelledby="researchEvidenceTitle" style="margin:20px 0">
             <h3 id="researchEvidenceTitle">Research &amp; Evidence</h3>
@@ -762,7 +805,7 @@
             </details>
             <details><summary>Why school-level financial education matters</summary>
               <p>NCFE offers financial literacy assessment for classes VI–XII, and RBI publishes materials for school children. These support a foundational learning path.</p>
-              <p><a href="https://testnflat.ncfe.org.in/assessments" target="_blank" rel="noopener noreferrer">Primary source: NCFE assessment programmes</a></p>
+              <p><a href="https://ncfe.org.in/NFLAT/" target="_blank" rel="noopener noreferrer">Primary source: NCFE assessment programmes</a></p>
               <p><a href="https://www.rbi.org.in/financialeducation/fame.aspx" target="_blank" rel="noopener noreferrer">Primary source: RBI FAME</a></p>
             </details>
             <p class="muted">The Instagram reel prompted the topic, but its full narration was not verified. The original interview is not treated as evidence for the findings above. Educational summaries are original; full course content remains on its publishers' sites.</p>
@@ -1462,6 +1505,24 @@
           if (event.key === 'Escape' && !$('historyModal').hidden) closeHistory();
         });
 
+        $('intQuiz').addEventListener('submit', event => {
+          event.preventDefault();
+          const answers = new FormData(event.currentTarget);
+          const correct = [answers.get('intQ1') === 'a', answers.get('intQ2') === 'b', answers.get('intQ3') === 'c'];
+          $('intQuizResult').textContent = correct.filter(Boolean).length + '/3 correct. ' +
+            'Answers: ₹350 remains; keep OTPs private; inflation is a rise in the overall price level.';
+        });
+        $('intQuiz').addEventListener('reset', () => { $('intQuizResult').textContent = ''; });
+        $('intSavings').addEventListener('submit', event => {
+          event.preventDefault();
+          const goal = Number($('intGoal').value), monthly = Number($('intMonthly').value);
+          if (!Number.isFinite(goal) || !Number.isFinite(monthly) || goal < 1 || monthly < 1 || goal > 10000000 || monthly > 10000000) {
+            $('intSavingsResult').textContent = 'Enter valid positive amounts.';
+            return;
+          }
+          const months = Math.ceil(goal / monthly);
+          $('intSavingsResult').textContent = months + (months === 1 ? ' month' : ' months') + ' to reach your goal under these assumptions.';
+        });
         renderHistory();
         render();
       </script>
