@@ -681,7 +681,7 @@
               <option value="USD">$ USD</option>
               <option value="EUR">€ EUR</option>
               <option value="GBP">£ GBP</option></select
-            ><button id="historyButton" type="button" aria-haspopup="dialog">Monthly history ↗</button><button id="ledgerSheetButton" type="button" aria-haspopup="dialog">Ledger sheet ↗</button><button id="exportExcel" type="button">Export Excel ↗</button><button id="export" type="button">Export CSV ↓</button><a class="about-link" href="#about">About Pocketwise</a><span id="exportStatus" class="muted" role="status" aria-live="polite"></span>
+            ><button id="historyButton" type="button" aria-haspopup="dialog">Monthly history ↗</button><button id="ledgerSheetButton" type="button" aria-haspopup="dialog">Ledger sheet ↗</button><button id="exportExcel" type="button">Export Excel ↗</button><button id="export" type="button">Export CSV ↓</button><a class="about-link" href="#intelligence">Current Intelligence Mode</a><a class="about-link" href="#about">About Pocketwise</a><span id="exportStatus" class="muted" role="status" aria-live="polite"></span>
           </div>
         </header>
         <div class="notice">
@@ -718,6 +718,33 @@
               Set a budget to track spending.
             </div>
           </div>
+        </section>
+        <section id="intelligence" class="card" aria-labelledby="intelligenceTitle" style="margin:16px 0;scroll-margin-top:16px">
+          <div class="sectionhead"><h2 id="intelligenceTitle">Current Intelligence Mode</h2><span class="pill">Education</span></div>
+          <p class="muted">On-device budgeting insights, financial psychology and official information.</p>
+          <div class="subrow">
+            <div class="smallstat"><span>Needs this month</span><strong id="intNeeds">—</strong></div>
+            <div class="smallstat"><span>Other spending</span><strong id="intWants">—</strong></div>
+            <div class="smallstat"><span>Change vs last month</span><strong id="intChange">—</strong></div>
+          </div>
+          <p class="muted" id="intStatus" role="status"></p>
+          <details><summary>Financial psychology</summary>
+            <p><strong>FOMO:</strong> Give yourself time before an impulse purchase.</p>
+            <p><strong>Loss aversion:</strong> Fear of loss can distort judgment.</p>
+            <p><strong>Confirmation bias:</strong> Look for evidence that contradicts a claim.</p>
+            <p>Before spending: ask whether it is necessary, fits your budget, or can wait.</p>
+          </details>
+          <details><summary>Official financial information</summary>
+            <p>Open the original source and check its publication date. No live market data or news is retrieved by Pocketwise.</p>
+            <p><a href="https://www.rbi.org.in/financialeducation/" target="_blank" rel="noopener noreferrer">RBI financial education</a></p>
+            <p><a href="https://investor.sebi.gov.in/inv_aware_edu_videos.html" target="_blank" rel="noopener noreferrer">SEBI investor awareness</a></p>
+            <p><a href="https://www.mospi.gov.in/statistics/Consumer-Price-Index-Data" target="_blank" rel="noopener noreferrer">MoSPI inflation data</a></p>
+          </details>
+          <details><summary>Financial risk awareness</summary>
+            <p>Paper trading is a hypothetical representation of trading without real funds. Simulated results cannot establish real-world performance. This app does not offer trading, simulated orders, prizes, or investment recommendations.</p>
+            <p>Never share passwords, PINs or one-time codes. Beware of guaranteed-return claims.</p>
+          </details>
+          <p class="muted">Amounts reflect your local browser ledger, not bank balances. This web version uses browser storage, not an encrypted vault. No ledger data is transmitted by this module.</p>
         </section>
         <section class="grid">
           <div class="card">
@@ -1021,6 +1048,16 @@
             exp = current
               .filter(t => t.type === 'expense')
               .reduce((s, t) => s + t.amount, 0);
+          const essentialCategories = new Set(['Food','Transport','Bills','Education','Health']);
+          const essential = current.filter(t => t.type === 'expense' && essentialCategories.has(t.category)).reduce((sum,t) => sum + Number(t.amount), 0);
+          const [year, monthNumber] = now.split('-').map(Number);
+          const previousDate = new Date(Date.UTC(year, monthNumber - 2, 1));
+          const previousMonth = previousDate.toISOString().slice(0,7);
+          const previousExpenses = transactions.filter(t => t.type === 'expense' && monthKey(t.date) === previousMonth).reduce((sum,t) => sum + Number(t.amount), 0);
+          $('intNeeds').textContent = exp > 0 ? Math.round(essential / exp * 100) + '%' : '—';
+          $('intWants').textContent = exp > 0 ? (100 - Math.round(essential / exp * 100)) + '%' : '—';
+          $('intChange').textContent = previousExpenses > 0 ? ((exp - previousExpenses) / previousExpenses * 100).toFixed(1) + '%' : 'No baseline';
+          $('intStatus').textContent = exp > 0 ? 'Category-based estimate; needs and wants depend on your circumstances.' : 'No expenses recorded this month.';
           $('balance').textContent = money(inc - exp);
           $('income').textContent = money(inc);
           $('expenses').textContent = money(exp);
