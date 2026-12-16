@@ -665,6 +665,18 @@
             align-items: flex-start;
           }
         }
+        #intelligence .learning-nav {display:flex;flex-wrap:wrap;gap:8px;margin:16px 0;}
+        #intelligence .learning-nav a {display:inline-block;border:1px solid currentColor;border-radius:10px;padding:8px 12px;color:inherit;text-decoration:none;}
+        #intelligence .learning-path {margin:20px 0;}
+        #intelligence progress {display:block;width:100%;height:12px;accent-color:var(--accent);}
+        #intelligence .learning-module {border:1px solid rgba(128,128,128,.3);border-radius:12px;padding:12px;margin:10px 0;}
+        #intelligence .learning-module summary {cursor:pointer;font-weight:600;}
+        #intelligence [data-learning-status] {display:block;font-size:12px;font-weight:400;opacity:.8;}
+        #intelligence fieldset {border:1px solid rgba(128,128,128,.35);border-radius:10px;padding:12px;margin:12px 0;min-width:0;}
+        #intelligence input[type=radio] {width:auto;display:inline-block;vertical-align:middle;margin:6px;}
+        #intelligence form button {margin:8px 4px 8px 0;}
+        #intelligence form input[type=number] {max-width:100%;margin:6px 0;}
+        #intelligence h3 {scroll-margin-top:16px;}
       </style>
       <main class="wrap">
         <header class="top">
@@ -722,6 +734,104 @@
         <section id="intelligence" class="card" aria-labelledby="intelligenceTitle" style="margin:16px 0;scroll-margin-top:16px">
           <div class="sectionhead"><h2 id="intelligenceTitle">Current Intelligence Mode</h2><span class="pill">Education</span></div>
           <p class="muted">On-device budgeting insights, financial psychology and official information.</p>
+          <nav class="learning-nav" aria-label="Intelligence learning sections">
+            <a href="#learningPathTitle">Learning path</a><a href="#budgetInsightsTitle">Budget insights</a><a href="#literacyLibraryTitle">Library</a><a href="#intLabTitle">Practice lab</a><a href="#researchEvidenceTitle">Research</a><a href="#intUpdatesTitle">Updates</a>
+          </nav>
+          <section aria-labelledby="learningPathTitle" class="learning-path">
+            <h3 id="learningPathTitle">Your learning path</h3>
+            <p>Learn → read a source → answer a knowledge check → practise in the lab.</p>
+            <label for="learningProgress">Modules completed</label>
+            <progress id="learningProgress" value="0" max="6"></progress>
+            <p id="learningProgressText" role="status" aria-live="polite">0 of 6 modules completed</p>
+            <p class="muted">Completion records are stored in this browser only. Correct answers mark a module complete; this is not a certified qualification.</p>
+              <details class="learning-module" id="learn-money">
+                <summary>01 · Money basics <span data-learning-status="money">Not completed</span></summary>
+                <p>Income is money received; expenses are money spent. Savings are the difference when income exceeds expenses.</p>
+                <p><a href="https://investor.sebi.gov.in/moneymatters.html" target="_blank" rel="noopener noreferrer">SEBI Money Matters</a></p>
+                <form class="learning-check" data-module="money" data-answer="0">
+                  <fieldset><legend>If income is ₹500 and spending is ₹350, what remains?</legend>
+                    <label><input type="radio" name="answer" value="0" required> ₹150</label>
+                    <label><input type="radio" name="answer" value="1" required> ₹350</label>
+                    <label><input type="radio" name="answer" value="2" required> ₹850</label>
+                  </fieldset>
+                  <button type="submit">Check understanding</button>
+                  <p data-feedback role="status" aria-live="polite"></p>
+                </form>
+              </details>
+              <details class="learning-module" id="learn-budget">
+                <summary>02 · Budgeting intelligence <span data-learning-status="budget">Not completed</span></summary>
+                <p>A budget plans how money will be used. Separate essential spending from optional purchases, while recognising that needs vary.</p>
+                <p><a href="https://investor.sebi.gov.in/moneymatters-budandfinangoal.html" target="_blank" rel="noopener noreferrer">SEBI Budgeting</a></p>
+                <form class="learning-check" data-module="budget" data-answer="1">
+                  <fieldset><legend>Which action helps you understand where money goes?</legend>
+                    <label><input type="radio" name="answer" value="0" required> Ignore small expenses</label>
+                    <label><input type="radio" name="answer" value="1" required> Record expenses regularly</label>
+                    <label><input type="radio" name="answer" value="2" required> Assume every purchase is essential</label>
+                  </fieldset>
+                  <button type="submit">Check understanding</button>
+                  <p data-feedback role="status" aria-live="polite"></p>
+                </form>
+              </details>
+              <details class="learning-module" id="learn-saving">
+                <summary>03 · Saving and goals <span data-learning-status="saving">Not completed</span></summary>
+                <p>A savings goal can be divided into manageable monthly amounts. Saving is distinct from any promised return.</p>
+                <p><a href="https://zerodha.com/varsity/junior/" target="_blank" rel="noopener noreferrer">Varsity Junior</a></p>
+                <form class="learning-check" data-module="saving" data-answer="2">
+                  <fieldset><legend>A ₹600 goal with ₹150 saved monthly takes how many months?</legend>
+                    <label><input type="radio" name="answer" value="0" required> 2</label>
+                    <label><input type="radio" name="answer" value="1" required> 3</label>
+                    <label><input type="radio" name="answer" value="2" required> 4</label>
+                  </fieldset>
+                  <button type="submit">Check understanding</button>
+                  <p data-feedback role="status" aria-live="polite"></p>
+                </form>
+              </details>
+              <details class="learning-module" id="learn-economics">
+                <summary>04 · Economic literacy <span data-learning-status="economics">Not completed</span></summary>
+                <p>Inflation is a rise in the overall price level. Compounding means interest may be calculated on previously accumulated interest.</p>
+                <p><a href="https://www.investor.gov/additional-resources/information/youth/teachers-classroom-resources/what-compound-interest" target="_blank" rel="noopener noreferrer">Investor.gov · compound interest</a></p>
+                <form class="learning-check" data-module="economics" data-answer="0">
+                  <fieldset><legend>What happens if prices rise while your allowance stays unchanged?</legend>
+                    <label><input type="radio" name="answer" value="0" required> Purchasing power generally falls</label>
+                    <label><input type="radio" name="answer" value="1" required> Purchasing power always rises</label>
+                    <label><input type="radio" name="answer" value="2" required> All individual prices must double</label>
+                  </fieldset>
+                  <button type="submit">Check understanding</button>
+                  <p data-feedback role="status" aria-live="polite"></p>
+                </form>
+              </details>
+              <details class="learning-module" id="learn-behaviour">
+                <summary>05 · Behavioural finance <span data-learning-status="behaviour">Not completed</span></summary>
+                <p>Social pressure and confirmation bias can affect decisions. Check evidence and give yourself time before purchases.</p>
+                <p><a href="https://investor.sebi.gov.in/moneymatters-understanding.html" target="_blank" rel="noopener noreferrer">SEBI · understanding needs</a></p>
+                <form class="learning-check" data-module="behaviour" data-answer="1">
+                  <fieldset><legend>A friend pressures you to buy something you do not need. What is useful?</legend>
+                    <label><input type="radio" name="answer" value="0" required> Buy immediately</label>
+                    <label><input type="radio" name="answer" value="1" required> Review your budget and decide independently</label>
+                    <label><input type="radio" name="answer" value="2" required> Ignore the cost</label>
+                  </fieldset>
+                  <button type="submit">Check understanding</button>
+                  <p data-feedback role="status" aria-live="polite"></p>
+                </form>
+              </details>
+              <details class="learning-module" id="learn-safety">
+                <summary>06 · Financial safety and research <span data-learning-status="safety">Not completed</span></summary>
+                <p>Verify claims at original sources. Never share banking passwords or OTPs. Guaranteed-return claims deserve scrutiny.</p>
+                <p><a href="https://www.rbi.org.in/FinancialEducation/fame.aspx" target="_blank" rel="noopener noreferrer">RBI FAME</a></p>
+                <form class="learning-check" data-module="safety" data-answer="2">
+                  <fieldset><legend>How should you evaluate an online claim promising guaranteed returns?</legend>
+                    <label><input type="radio" name="answer" value="0" required> Trust the screenshot</label>
+                    <label><input type="radio" name="answer" value="1" required> Share your credentials to check</label>
+                    <label><input type="radio" name="answer" value="2" required> Verify with official sources and a trusted adult</label>
+                  </fieldset>
+                  <button type="submit">Check understanding</button>
+                  <p data-feedback role="status" aria-live="polite"></p>
+                </form>
+              </details>
+            <button type="button" id="learningReset">Reset learning progress</button>
+            <p id="learningStorageStatus" role="status"></p>
+          </section>
+          <h3 id="budgetInsightsTitle">Budgeting intelligence</h3>
           <div class="subrow">
             <div class="smallstat"><span>Needs this month</span><strong id="intNeeds">—</strong></div>
             <div class="smallstat"><span>Other spending</span><strong id="intWants">—</strong></div>
@@ -768,6 +878,17 @@
               <button type="submit">Check answers</button>
               <button type="reset">Try again</button>
               <p id="intQuizResult" role="status" aria-live="polite"></p>
+            </form>
+            <h4>Case study · Inflation and a school budget</h4>
+            <p>A hypothetical basket of school supplies costs ₹500. If its price increases by 10%, the same basket costs ₹550. A fixed ₹500 allowance would no longer cover the full basket. This illustrates purchasing power, not a forecast or actual CPI measurement.</p>
+            <h4>Compound interest calculator · arithmetic only</h4>
+            <form id="intCompound">
+              <label for="intPrincipal">Example principal (₹)</label><input id="intPrincipal" type="number" min="1" max="1000000" step="1" value="1000" required>
+              <label for="intRate">Hypothetical annual interest (%)</label><input id="intRate" type="number" min="0" max="20" step="0.1" value="5" required>
+              <label for="intYears">Years</label><input id="intYears" type="number" min="1" max="30" step="1" value="2" required>
+              <button type="submit">Calculate example</button>
+              <p id="intCompoundResult" role="status" aria-live="polite"></p>
+              <p class="muted">Annual compounding, no additional deposits, taxes or fees. Hypothetical mathematics, not a quoted rate or guaranteed return.</p>
             </form>
             <h4>Savings goal calculator</h4>
             <form id="intSavings">
@@ -1505,6 +1626,60 @@
           if (event.key === 'Escape' && !$('historyModal').hidden) closeHistory();
         });
 
+        const learningKey = 'pocketwise.learning.progress.v1';
+        const learningForms = Array.from(document.querySelectorAll('.learning-check'));
+        const learningIds = new Set(learningForms.map(form => form.dataset.module));
+        let completedLearning = new Set();
+        try {
+          const saved = JSON.parse(localStorage.getItem(learningKey) || '[]');
+          if (Array.isArray(saved)) completedLearning = new Set(saved.filter(id => learningIds.has(id)));
+        } catch { /* Invalid or unavailable storage: keep session progress. */ }
+        function paintLearningProgress() {
+          $('learningProgress').value = completedLearning.size;
+          $('learningProgressText').textContent = completedLearning.size + ' of ' + learningIds.size + ' modules completed';
+          document.querySelectorAll('[data-learning-status]').forEach(node => {
+            node.textContent = completedLearning.has(node.dataset.learningStatus) ? 'Completed' : 'Not completed';
+          });
+        }
+        function saveLearningProgress() {
+          try {
+            localStorage.setItem(learningKey, JSON.stringify(Array.from(completedLearning)));
+            $('learningStorageStatus').textContent = 'Progress saved in this browser.';
+          } catch {
+            $('learningStorageStatus').textContent = 'Storage unavailable. Progress lasts for this session only.';
+          }
+          paintLearningProgress();
+        }
+        learningForms.forEach(form => form.addEventListener('submit', event => {
+          event.preventDefault();
+          const answer = new FormData(form).get('answer');
+          const feedback = form.querySelector('[data-feedback]');
+          if (answer === null) { feedback.textContent = 'Choose an answer.'; return; }
+          if (answer === form.dataset.answer) {
+            completedLearning.add(form.dataset.module);
+            feedback.textContent = 'Correct. Module completed.';
+            saveLearningProgress();
+          } else {
+            feedback.textContent = 'Not quite. Review the lesson and try again.';
+          }
+        }));
+        $('learningReset').addEventListener('click', () => {
+          if (!window.confirm('Reset only your learning progress? Your transactions will not change.')) return;
+          completedLearning.clear();
+          learningForms.forEach(form => { form.reset(); form.querySelector('[data-feedback]').textContent = ''; });
+          saveLearningProgress();
+        });
+        paintLearningProgress();
+        $('intCompound').addEventListener('submit', event => {
+          event.preventDefault();
+          const p = Number($('intPrincipal').value), r = Number($('intRate').value), n = Number($('intYears').value);
+          if (![p,r,n].every(Number.isFinite) || p < 1 || p > 1000000 || r < 0 || r > 20 || n < 1 || n > 30 || !Number.isInteger(n)) {
+            $('intCompoundResult').textContent = 'Enter values within the specified ranges.'; return;
+          }
+          const value = p * Math.pow(1 + r / 100, n);
+          const fmt = new Intl.NumberFormat('en-IN', {style:'currency',currency:'INR'});
+          $('intCompoundResult').textContent = 'Example final amount: ' + fmt.format(value) + ' · Interest: ' + fmt.format(value - p);
+        });
         $('intQuiz').addEventListener('submit', event => {
           event.preventDefault();
           const answers = new FormData(event.currentTarget);
