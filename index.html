@@ -665,14 +665,86 @@
             align-items: flex-start;
           }
         }
+
+
+        /* Private Ledger — local budgeting and expense tracking only. */
+        :root {
+          color-scheme: dark;
+          --bg: #101010;
+          --panel: #191817;
+          --panel2: #24211c;
+          --text: #f3efe7;
+          --muted: #bfb7a8;
+          --line: #443b30;
+          --accent: #d8b77a;
+          --red: #e79a88;
+        }
+        body { background: var(--bg); min-width: 320px; }
+        .wrap { max-width: 1320px; padding: 32px 24px 48px; }
+        .top { padding-bottom: 18px; border-bottom: 1px solid var(--line); margin-bottom: 18px; }
+        .logo { width: 48px; height: 48px; border-radius: 10px; font-family: Georgia, serif; font-weight: 700; background: #d8b77a; color: #221a0e; }
+        .brand h1 { font-size: 26px; font-weight: 650; letter-spacing: -.65px; }
+        .controls { gap: 8px; }
+        .controls button, .controls select { width: auto; min-height: 44px; }
+        .controls .about-link { padding: 10px 4px; }
+        .notice { background: #201c15; border-color: #51452f; border-radius: 12px; }
+        .hero { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 16px; margin-bottom: 16px; }
+        .grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 16px; align-items: start; }
+        .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 24px; }
+        .hero > .card:first-child { background: #252016; border-color: #625034; }
+        .big { font-size: clamp(32px, 5vw, 52px); letter-spacing: -1.8px; font-weight: 650; color: #f4d7a3; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+        .subrow { gap: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 16px; }
+        .smallstat { min-width: 0; padding: 7px 12px 7px 0; }
+        .smallstat + .smallstat { border-left: 1px solid #594a34; padding-left: 14px; }
+        .smallstat strong { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+        .bar { background: #3d3527; height: 8px; }
+        .sectionhead h2 { font-size: 19px; letter-spacing: -.2px; }
+        button, select, input { min-height: 44px; border-radius: 8px; }
+        input, select { background: #121211; }
+        .formgrid > .field { min-width: 0; }
+        .typepick .selected { background: #32291b; border-color: var(--accent); }
+        .tx { background: #151412; border-color: #3a3329; border-radius: 9px; }
+        .bubble { background: #30291f; border-radius: 8px; flex-shrink: 0; }
+        .foot .del { color: #e79a88; }
+        .history-dialog { background: var(--panel); border-color: var(--line); }
+        .history-metric, .history-panel, .ledger-summary-bar { border-color: var(--line); }
+        .skip-link { position: fixed; top: 10px; left: 12px; z-index: 99; transform: translateY(-180%); color: #21170a; background: #efd4a2; padding: 12px 18px; border-radius: 8px; font-weight: 700; }
+        .skip-link:focus { transform: none; }
+        :where(button, a, input, select):focus-visible { outline: 3px solid #efd4a2; outline-offset: 3px; }
+        #ledger-content:focus { outline: none; }
+        @media (max-width: 760px) {
+          .wrap { padding: 21px 16px 32px; }
+          .hero, .grid { grid-template-columns: minmax(0, 1fr); }
+          .card { padding: 19px; }
+          .top { align-items: flex-start; }
+          .controls { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+          .controls button, .controls select { width: 100%; white-space: normal; }
+          .controls #exportStatus { grid-column: 1 / -1; }
+          .controls .about-link { align-self: center; }
+        }
+        @media (max-width: 420px) {
+          .wrap { padding: 16px 12px 28px; }
+          .card { padding: 16px; }
+          .formgrid { grid-template-columns: minmax(0, 1fr); }
+          .subrow { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+          .smallstat + .smallstat { border: 0; padding-left: 0; }
+          .smallstat { padding: 5px 0; }
+          .sectionhead { align-items: flex-start; }
+          .filters { width: 100%; }
+          .filters select { flex: 1; min-width: 0; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+        }
       </style>
-      <main class="wrap">
+      <a class="skip-link" href="#ledger-content">Skip to content</a>
+      <main class="wrap" id="ledger-content" tabindex="-1">
         <header class="top">
           <div class="brand">
-            <div class="logo">↗</div>
+            <div class="logo" aria-hidden="true">P</div>
             <div>
               <h1>Pocketwise</h1>
-              <p>Your money, made clearer · Beta</p>
+              <p>Private ledger · Browser-local beta</p>
             </div>
           </div>
           <div class="controls">
@@ -723,12 +795,11 @@
           <div class="card">
             <div class="sectionhead">
               <h2>Add transaction</h2>
-              <span class="pill">Quick entry</span>
             </div>
             <div class="typepick">
-              <button id="expenseType" class="selected" type="button">
+              <button id="expenseType" class="selected" type="button" aria-pressed="true">
                 − Expense</button
-              ><button id="incomeType" type="button">＋ Income</button>
+              ><button id="incomeType" type="button" aria-pressed="false">＋ Income</button>
             </div>
             <form id="txForm">
               <div class="formgrid">
@@ -960,6 +1031,8 @@
           type = t;
           $('expenseType').classList.toggle('selected', t === 'expense');
           $('incomeType').classList.toggle('selected', t === 'income');
+          $('expenseType').setAttribute('aria-pressed', String(t === 'expense'));
+          $('incomeType').setAttribute('aria-pressed', String(t === 'income'));
         }
         $('expenseType').onclick = () => setType('expense');
         $('incomeType').onclick = () => setType('income');
@@ -1383,6 +1456,20 @@
         };
         document.addEventListener('keydown', event => {
           if (event.key === 'Escape' && !$('ledgerSheetModal').hidden) closeLedgerSheet();
+        });
+        document.addEventListener('keydown', event => {
+          if (event.key !== 'Tab') return;
+          const modal = [$('historyModal'), $('ledgerSheetModal')].find(el => !el.hidden);
+          if (!modal) return;
+          const focusable = Array.from(modal.querySelectorAll('button:not([disabled]), select:not([disabled]), input:not([disabled]), a[href], [tabindex="0"]'))
+            .filter(el => el.getClientRects().length > 0);
+          if (!focusable.length) return;
+          const first = focusable[0], last = focusable[focusable.length - 1];
+          if (event.shiftKey && (document.activeElement === first || !modal.contains(document.activeElement))) {
+            event.preventDefault(); last.focus();
+          } else if (!event.shiftKey && (document.activeElement === last || !modal.contains(document.activeElement))) {
+            event.preventDefault(); first.focus();
+          }
         });
         $('historyMonth').onchange = renderHistory;
         $('historyModal').onclick = event => {
