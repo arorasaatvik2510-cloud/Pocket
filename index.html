@@ -1222,7 +1222,7 @@
         function csvCell(value) {
           let text = String(value == null ? '' : value);
           // Keep text fields safe when opened in common spreadsheet apps.
-          if (/^\s*[=+@]/.test(text)) text = "'" + text;
+          if (/^\s*[=+@-]/.test(text) || /^[\t\r\n]/.test(text)) text = "'" + text;
           return '"' + text.replace(/"/g, '""') + '"';
         }
 
@@ -1233,6 +1233,9 @@
             return;
           }
 
+          const currencyCode = ['INR', 'USD', 'EUR', 'GBP'].includes(currency) ? currency : 'INR';
+          const currencyFormat = '"' + currencyCode + ' "#,##0.00';
+          const exportedAt = new Date();
           const headers = ['Date', 'Type', 'Description', 'Category', 'Amount', 'Note'];
           const ledgerRows = transactions.map(t => [
             t.date ? new Date(t.date + 'T12:00:00') : '',
@@ -1250,10 +1253,13 @@
           ledger['!autofilter'] = { ref: 'A1:F' + Math.max(1, ledgerRows.length + 1) };
           for (let r = 2; r <= ledgerRows.length + 1; r++) {
             if (ledger['A' + r]) ledger['A' + r].z = 'dd-mmm-yyyy';
-            if (ledger['E' + r]) ledger['E' + r].z = '"₹"#,##0.00';
+            if (ledger['E' + r]) ledger['E' + r].z = currencyFormat;
           }
 
-          const nowKey = new Date().toISOString().slice(0, 7);
+          const nowKey = exportedAt.toISOString().slice(0, 7);
+          const lastRow = Math.max(10000, ledgerRows.length + 1);
+          const [reportYear, reportMonth] = nowKey.split('-').map(Number);
+          const monthStartFormula = 'DATE(' + reportYear + ',' + reportMonth + ',1)';
           const monthEntries = transactions.filter(t => monthKey(t.date) === nowKey);
           const monthExpenses = monthEntries
             .filter(t => t.type === 'expense')
@@ -1263,39 +1269,39 @@
             .reduce((sum, t) => sum + Number(t.amount || 0), 0);
           const summary = sheetJS.utils.aoa_to_sheet([
             ['POCKETWISE EXPENSE LEDGER'],
-            ['Generated on', new Date()],
+            ['Generated on', exportedAt],
             ['Reporting month', monthLabel(nowKey)],
-            ['Monthly budget (INR)', budget],
-            ['Current-month expenses (INR)', monthExpenses],
-            ['Current-month income (INR)', monthIncome],
-            ['Budget remaining (INR)', budget - monthExpenses],
+            ['Monthly budget (' + currencyCode + ')', budget],
+            ['Current-month expenses (' + currencyCode + ')', monthExpenses],
+            ['Current-month income (' + currencyCode + ')', monthIncome],
+            ['Budget remaining (' + currencyCode + ')', budget - monthExpenses],
             ['Transactions in ledger', transactions.length],
             ['Data source', 'Pocketwise entries saved in this browser'],
             ['Sync note', 'Export again after adding transactions to refresh this Excel snapshot.']
           ]);
           summary['!cols'] = [{ wch: 34 }, { wch: 72 }];
           ['B4', 'B5', 'B6', 'B7'].forEach(cell => {
-            if (summary[cell]) summary[cell].z = '"₹"#,##0.00';
+            if (summary[cell]) summary[cell].z = currencyFormat;
           });
           if (summary.B2) summary.B2.z = 'dd-mmm-yyyy';
 
           summary['B5'] = {
             t: 'n',
             v: monthExpenses,
-            f: 'SUMIFS(Transactions!$E$2:$E$10000,Transactions!$B$2:$B$10000,"expense",Transactions!$A$2:$A$10000,">="&DATE(YEAR(TODAY()),MONTH(TODAY()),1),Transactions!$A$2:$A$10000,"<"&EDATE(DATE(YEAR(TODAY()),MONTH(TODAY()),1),1))',
-            z: '"₹"#,##0.00'
+            f: 'SUMIFS(Transactions!$E$2:$E$' + lastRow + ',Transactions!$B$2:$B$' + lastRow + ',"expense",Transactions!$A$2:$A$' + lastRow + ',">="&' + monthStartFormula + ',Transactions!$A$2:$A$' + lastRow + ',"<"&EDATE(' + monthStartFormula + ',1))',
+            z: currencyFormat
           };
           summary['B6'] = {
             t: 'n',
             v: monthIncome,
-            f: 'SUMIFS(Transactions!$E$2:$E$10000,Transactions!$B$2:$B$10000,"income",Transactions!$A$2:$A$10000,">="&DATE(YEAR(TODAY()),MONTH(TODAY()),1),Transactions!$A$2:$A$10000,"<"&EDATE(DATE(YEAR(TODAY()),MONTH(TODAY()),1),1))',
-            z: '"₹"#,##0.00'
+            f: 'SUMIFS(Transactions!$E$2:$E$' + lastRow + ',Transactions!$B$2:$B$' + lastRow + ',"income",Transactions!$A$2:$A$' + lastRow + ',">="&' + monthStartFormula + ',Transactions!$A$2:$A$' + lastRow + ',"<"&EDATE(' + monthStartFormula + ',1))',
+            z: currencyFormat
           };
           summary['B7'] = {
             t: 'n',
             v: budget - monthExpenses,
             f: 'B4-B5',
-            z: '"₹"#,##0.00'
+            z: currencyFormat
           };
           summary['B8'] = {
             t: 'n',
@@ -1309,13 +1315,19 @@
           sheetJS.utils.book_append_sheet(workbook, ledger, 'Transactions');
           workbook.Workbook = workbook.Workbook || {};
           workbook.Workbook.Views = [{ RTL: false }];
-          const bytes = sheetJS.write(workbook, { bookType: 'xlsx', type: 'array' });
+          let bytes;
+          try {
+            bytes = sheetJS.write(workbook, { bookType: 'xlsx', type: 'array' });
+          } catch {
+            $('exportStatus').textContent = 'Excel export failed. Your saved ledger is unchanged.';
+            return;
+          }
           const blob = new Blob([bytes], {
             type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
           });
           const url = URL.createObjectURL(blob);
           const anchor = document.createElement('a');
-          const stamp = new Date().toISOString().slice(0, 10);
+          const stamp = exportedAt.toISOString().slice(0, 10);
           anchor.href = url;
           anchor.download = 'pocketwise-expense-ledger-' + stamp + '.xlsx';
           anchor.style.display = 'none';
